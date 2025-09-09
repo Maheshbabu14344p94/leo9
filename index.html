@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" id="theme-color-meta" content="#f8f7f5">
+    <title>LEO9 Studio - Homepage Recreation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Comfortaa:wght@700&display=swap" rel="stylesheet">
+    <script>
+        const themeColorMeta = document.getElementById('theme-color-meta');
+        // Set theme on initial load to prevent flash
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            if (themeColorMeta) themeColorMeta.setAttribute('content', '#111827');
+        } else {
+            document.documentElement.classList.remove('dark');
+            if (themeColorMeta) themeColorMeta.setAttribute('content', '#f8f7f5');
+        }
+    </script>
+    <style>
+        :root {
+            --bg-color: #f8f7f5;
+            --text-color: #1a1a1a;
+            --gradient-color-1: #ffdebd;
+            --gradient-color-2: #ffc4c4;
+            --gradient-color-3: #c3e2ff;
+            --gradient-color-4: #d9d3ff;
+        }
+
+        html.dark {
+            --bg-color: #111827;
+            --text-color: #f3f4f6;
+            --gradient-color-1: #233e5a;
+            --gradient-color-2: #4a2f5e;
+            --gradient-color-3: #1c3b37;
+            --gradient-color-4: #4d3a4f;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .font-comfortaa {
+            font-family: 'Comfortaa', cursive;
+        }
+
+        #gradient-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .marquee-content {
+            animation: scroll 40s linear infinite;
+        }
+
+        @keyframes scroll {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        .cta-glow {
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1), 0 0 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .navbar-scrolled {
+            background-color: rgba(255, 255, 255, 0.7);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .dark .navbar-scrolled {
+            background-color: rgba(17, 24, 39, 0.7);
+        }
+
+        .shiny-btn {
+            position: relative;
+            overflow: hidden;
+        }
+        .shiny-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .shiny-btn:hover::before {
+            left: 100%;
+        }
+
+        .dark .shiny-btn::before {
+            background: linear-gradient(120deg, transparent, rgba(0, 0, 0, 0.2), transparent);
+        }
+
+        .wipe-hover {
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .wipe-hover::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0;
+            z-index: -1;
+            border-top-left-radius: 50%;
+            border-top-right-radius: 50%;
+            transition: height 0.7s cubic-bezier(0.25, 1, 0.5, 1), border-radius 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        .wipe-hover:hover::before {
+            height: 220%;
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
+        }
+        .wipe-hover.design::before, .wipe-hover.about::before { background-color: #fce7f3; }
+        .wipe-hover.tech::before, .wipe-hover.team::before { background-color: #e0f2fe; }
+        .wipe-hover.marketing::before, .wipe-hover.career::before { background-color: #f3e8ff; }
+
+        .dark .wipe-hover.design::before, .dark .wipe-hover.about::before { background-color: #581c87; }
+        .dark .wipe-hover.tech::before, .dark .wipe-hover.team::before { background-color: #1e40af; }
+        .dark .wipe-hover.marketing::before, .dark .wipe-hover.career::before { background-color: #5b21b6; }
+
+
+        .nav-link:hover {
+            color: #fb5457;
+        }
+        
+        .logo-link { color: #111827; }
+        .dark .logo-link { color: #ffffff; }
+
+        .nav-link { color: #1f2937; }
+        .dark .nav-link { color: #d1d5db; }
+
+        .mobile-accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out;
+        }
+
+        .hero-heading { color: #111827; }
+        .dark .hero-heading { color: #ffffff; }
+
+        .hero-subheading { color: #1f2937; }
+        .dark .hero-subheading { color: #d1d5db; }
+        
+        #mobile-menu.is-open .mobile-menu-item {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .mobile-menu-item {
+            opacity: 0;
+            transform: translateY(15px);
+            transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+        }
+        .hamburger-icon { color: #1f2937; }
+        .dark .hamburger-icon { color: #d1d5db; }
+
+        .scroll-indicator-arrow {
+            border-color: #1f2937;
+            color: #1f2937;
+        }
+        .dark .scroll-indicator-arrow {
+            border-color: #d1d5db;
+            color: #d1d5db;
+        }
+
+        /* Fix for mega menu text visibility */
+        .mega-menu-card h3, .mega-menu-card span { color: #ffffff; }
+        .mega-menu-card p { color: #e5e7eb; }
+
+        .dark .mega-menu-card p { color: #9ca3af; }
+
+        html:not(.dark) .mega-menu-card:hover h3,
+        html:not(.dark) .mega-menu-card:hover p,
+        html:not(.dark) .mega-menu-card:hover span {
+            color: #111827;
+        }
+        
+        /* New Theme Toggle Button Styles */
+        .theme-toggle-btn {
+            position: relative;
+            width: 2.5rem; /* 40px */
+            height: 2.5rem; /* 40px */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9999px;
+            background-color: #f3f4f6;
+            outline: none;
+            transition: background-color 0.2s;
+            border: 1px solid #e5e7eb;
+        }
+        .dark .theme-toggle-btn {
+            background-color: #374151;
+            border-color: #4b5563;
+        }
+
+        .theme-toggle-btn svg {
+            position: absolute;
+            transition: transform 0.3s ease-out, opacity 0.3s ease-out;
+            width: 1.25rem; /* h-5 w-5 */
+            height: 1.25rem; /* h-5 w-5 */
+            color: #374151;
+        }
+        .dark .theme-toggle-btn svg {
+            color: #e5e7eb;
+        }
+        .sun-icon {
+            transform: scale(1) rotate(0deg);
+            opacity: 1;
+        }
+        .moon-icon {
+            transform: scale(0) rotate(90deg);
+            opacity: 0;
+        }
+        .dark .sun-icon {
+            transform: scale(0) rotate(90deg);
+            opacity: 0;
+        }
+        .dark .moon-icon {
+            transform: scale(1) rotate(0deg);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header and Navigation -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <a href="#" class="logo-link text-2xl font-black tracking-tighter font-comfortaa">leo9 studio</a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden lg:flex items-center space-x-6">
+                    <a href="#" class="nav-link transition-colors">Work</a>
+                    
+                    <!-- Services Mega Menu -->
+                    <div class="relative group">
+                        <button class="nav-link flex items-center transition-colors py-2">
+                            <span>Services</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1 transition-transform duration-300 group-hover:rotate-180" viewBox="0 0 20 20" fill="currentColor">
+                              <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                        <div class="absolute top-full left-1/2 -translate-x-1/2 w-screen max-w-4xl p-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform group-hover:translate-y-0 translate-y-2 pointer-events-none group-hover:pointer-events-auto">
+                            <div class="bg-gray-900 dark:bg-gray-800 rounded-xl shadow-2xl p-6 grid grid-cols-3 gap-6">
+                                <a href="#" class="mega-menu-card block p-6 rounded-lg bg-pink-50 dark:bg-gray-700/50 group/item wipe-hover design">
+                                    <h3 class="text-lg font-bold">Design.</h3>
+                                    <p class="mt-1">Handcraft the user experience.</p>
+                                    <span class="inline-block mt-4 transition-transform duration-300 group-hover/item:translate-x-1">&rarr;</span>
+                                </a>
+                                <a href="#" class="mega-menu-card block p-6 rounded-lg bg-blue-50 dark:bg-gray-700/50 group/item wipe-hover tech">
+                                    <h3 class="text-lg font-bold">Technology.</h3>
+                                    <p class="mt-1">Leverage the power of code.</p>
+                                    <span class="inline-block mt-4 transition-transform duration-300 group-hover/item:translate-x-1">&rarr;</span>
+                                </a>
+                                <a href="#" class="mega-menu-card block p-6 rounded-lg bg-purple-50 dark:bg-gray-700/50 group/item wipe-hover marketing">
+                                    <h3 class="text-lg font-bold">Marketing.</h3>
+                                    <p class="mt-1">Creative strategies for brands.</p>
+                                    <span class="inline-block mt-4 transition-transform duration-300 group-hover/item:translate-x-1">&rarr;</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#" class="nav-link transition-colors">Clients</a>
+
+                    <!-- About Mega Menu -->
+                    <div class="relative group">
+                        <button class="nav-link flex items-center transition-colors py-2">
+                            <span>About</span>
+                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-1 transition-transform duration-300 group-hover:rotate-180" viewBox="0 0 20 20" fill="currentColor">
+                              <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                        <div class="absolute top-full left-1/2 -translate-x-1/2 w-screen max-w-4xl p-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 transform group-hover:translate-y-0 translate-y-2 pointer-events-none group-hover:pointer-events-auto">
+                            <div class="bg-gray-900 dark:bg-gray-800 rounded-xl shadow-2xl p-6 grid grid-cols-3 gap-6">
+                                <a href="#" class="mega-menu-card block p-6 rounded-lg bg-pink-50 dark:bg-gray-700/50 group/item wipe-hover about">
+                                    <h3 class="text-lg font-bold">About Us.</h3>
+                                    <p class="mt-1">We are super-efficient yet humble to serve you!</p>
+                                    <span class="inline-block mt-4 transition-transform duration-300 group-hover/item:translate-x-1">&rarr;</span>
+                                </a>
+                                <a href="#" class="mega-menu-card block p-6 rounded-lg bg-blue-50 dark:bg-gray-700/50 group/item wipe-hover team">
+                                    <h3 class="text-lg font-bold">Team.</h3>
+                                    <p class="mt-1">We are proud of our experienced and accomplished team!</p>
+                                    <span class="inline-block mt-4 transition-transform duration-300 group-hover/item:translate-x-1">&rarr;</span>
+                                </a>
+                                <a href="#" class="mega-menu-card block p-6 rounded-lg bg-purple-50 dark:bg-gray-700/50 group/item wipe-hover career">
+                                    <h3 class="text-lg font-bold">Career.</h3>
+                                    <p class="mt-1">Can you offer such experience?</p>
+                                    <span class="inline-block mt-4 transition-transform duration-300 group-hover/item:translate-x-1">&rarr;</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="#" class="nav-link transition-colors">Knowledge</a>
+                    
+                    <!-- Theme Toggle -->
+                    <button id="theme-toggle" class="theme-toggle-btn">
+                        <span class="sr-only">Toggle theme</span>
+                        <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+
+                </nav>
+
+                <!-- Right Side Buttons -->
+                <div class="flex items-center space-x-4">
+                    <a href="#" class="hidden lg:inline-block bg-black text-white dark:bg-white dark:text-black px-6 py-3 rounded-full font-semibold dark:hover:bg-gray-200 transition-transform hover:scale-[1.02] shiny-btn border border-transparent dark:border-gray-700">Contact</a>
+                    
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-button" class="lg:hidden p-2 rounded-md focus:outline-none hamburger-icon">
+                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="fixed inset-0 bg-white dark:bg-gray-900 z-[100] transform translate-x-full transition-transform duration-300 ease-in-out lg:hidden flex flex-col">
+            <div class="flex items-center justify-between p-6 border-b border-gray-200 dark:border-gray-700 flex-shrink-0">
+                <a href="#" class="text-2xl font-black tracking-tighter text-gray-900 dark:text-white font-comfortaa">leo9 studio</a>
+                <button id="mobile-menu-close-button" class="p-2 text-gray-800 dark:text-gray-200">
+                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <nav class="p-6 text-xl flex-grow overflow-y-auto">
+                 <a href="#" class="mobile-menu-item block py-4 text-gray-800 dark:text-gray-200 hover:text-[#fb5457]">Work</a>
+                 <div class="mobile-menu-item">
+                    <button class="mobile-accordion-toggle w-full flex justify-between items-center py-4 text-gray-800 dark:text-gray-200 hover:text-[#fb5457]">
+                        <span>Services</span>
+                        <svg class="w-5 h-5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div class="mobile-accordion-content pl-4">
+                        <a href="#" class="block py-2 text-gray-600 dark:text-gray-400 hover:text-[#fb5457]">Design</a>
+                        <a href="#" class="block py-2 text-gray-600 dark:text-gray-400 hover:text-[#fb5457]">Technology</a>
+                        <a href="#" class="block py-2 text-gray-600 dark:text-gray-400 hover:text-[#fb5457]">Marketing</a>
+                    </div>
+                 </div>
+                 <a href="#" class="mobile-menu-item block py-4 text-gray-800 dark:text-gray-200 hover:text-[#fb5457]">Clients</a>
+                 <div class="mobile-menu-item">
+                    <button class="mobile-accordion-toggle w-full flex justify-between items-center py-4 text-gray-800 dark:text-gray-200 hover:text-[#fb5457]">
+                        <span>About</span>
+                        <svg class="w-5 h-5 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                    </button>
+                    <div class="mobile-accordion-content pl-4">
+                        <a href="#" class="block py-2 text-gray-600 dark:text-gray-400 hover:text-[#fb5457]">About Us</a>
+                        <a href="#" class="block py-2 text-gray-600 dark:text-gray-400 hover:text-[#fb5457]">Team</a>
+                        <a href="#" class="block py-2 text-gray-600 dark:text-gray-400 hover:text-[#fb5457]">Career</a>
+                    </div>
+                 </div>
+                 <a href="#" class="mobile-menu-item block py-4 text-gray-800 dark:text-gray-200 hover:text-[#fb5457]">Knowledge</a>
+                 
+                 <!-- Mobile Theme Toggle -->
+                <div class="mobile-menu-item py-4 flex items-center justify-between text-gray-800 dark:text-gray-200">
+                    <span>Change Theme</span>
+                    <button id="mobile-theme-toggle" class="theme-toggle-btn">
+                        <span class="sr-only">Toggle theme</span>
+                        <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                        <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                        </svg>
+                    </button>
+                </div>
+            </nav>
+            <div class="p-6 mt-auto flex-shrink-0">
+                 <a href="#" class="mobile-menu-item block w-full text-center bg-black text-white dark:bg-white dark:text-black px-6 py-4 rounded-full font-semibold hover:bg-gray-800 dark:hover:bg-gray-200 shiny-btn">Contact</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="relative h-screen min-h-[700px] flex items-center justify-center text-center overflow-hidden">
+            <canvas id="gradient-canvas"></canvas>
+            <div class="relative z-10 px-4">
+                <h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tighter leading-tight hero-heading">
+                    WE BUILD DIGITAL <br class="hidden md:block"> PRODUCTS
+                </h1>
+                <p class="mt-6 max-w-2xl mx-auto text-lg md:text-xl hero-subheading">
+                    We help you scale your business through our expertise in design & technology
+                </p>
+                <a href="#" class="mt-10 inline-block bg-black text-white dark:bg-white dark:text-black px-10 py-4 rounded-full text-lg font-bold dark:hover:bg-gray-200 transition-transform hover:scale-105 cta-glow shiny-btn border border-transparent dark:border-gray-700">
+                    Let's work together
+                </a>
+            </div>
+             <!-- Scroll down indicator -->
+             <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-10">
+                <div class="w-8 h-8 flex items-center justify-center rounded-full border-2 animate-bounce scroll-indicator-arrow">
+                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bonus Section 1: Services/Expertise -->
+        <section class="py-20 md:py-32 bg-white dark:bg-gray-900">
+            <div class="container mx-auto px-6">
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h2 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900 dark:text-white">A digital product agency with a twist.</h2>
+                        <p class="mt-6 text-lg text-gray-600 dark:text-gray-400">We're not just another agency. We're a partner in your success, combining stunning design with robust technology to create experiences that people love and businesses value.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-x-8 gap-y-6">
+                         <div class="p-4 rounded-lg">
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white">UI/UX Design</h3>
+                            <p class="text-gray-500 dark:text-gray-400 mt-1">Crafting intuitive and beautiful user interfaces.</p>
+                        </div>
+                        <div class="p-4 rounded-lg">
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white">App Development</h3>
+                            <p class="text-gray-500 dark:text-gray-400 mt-1">Building high-performance mobile applications.</p>
+                        </div>
+                        <div class="p-4 rounded-lg">
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white">Web Development</h3>
+                            <p class="text-gray-500 dark:text-gray-400 mt-1">Creating responsive and scalable websites.</p>
+                        </div>
+                         <div class="p-4 rounded-lg">
+                            <h3 class="text-xl font-bold text-gray-900 dark:text-white">Branding</h3>
+                            <p class="text-gray-500 dark:text-gray-400 mt-1">Defining your identity to stand out from the crowd.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bonus Section 2: Marquee -->
+        <section class="py-16 md:py-24 bg-gray-50 dark:bg-gray-800">
+            <div class="container mx-auto text-center">
+                <h3 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-widest">
+                    TRUSTED BY ESTABLISHED BRANDS & FAST-GROWING STARTUPS
+                </h3>
+            </div>
+            <div class="relative mt-12 w-full overflow-hidden no-scrollbar">
+                <div class="flex marquee-content">
+                    <!-- Duplicate content for seamless scroll -->
+                    <div class="flex shrink-0 items-center justify-around min-w-full space-x-12 md:space-x-20">
+                        <span class="text-2xl md:text-4xl font-bold text-gray-600 dark:text-gray-500">Google</span>
+                        <span class="text-2xl md:text-4xl font-bold text-gray-600 dark:text-gray-500">Microsoft</span>
+                        <span class="text-2xl md:text-4xl font-bold text-gray-600 dark:text-gray-500">Spotify</span>
+                        <span class="text-2xl md:text-4xl font-bold text-gray-600 dark:text-gray-500">Netflix</span>
+                        <span class="text-2xl md:text-4xl font-bold text-gray-600 dark:text-gray-500">Stripe</span>
+                        <span class="text-2xl md:text-4xl font-bold text-gray-600 dark:text-gray-500">Airbnb</span>
+                    </div>
+                    <div class="flex shrink-0 items-center justify-around min-w-full space-x-12 md:space-x-20" aria-hidden="true">
+                        <span class="text-2xl md:text-4xl font-bold text-gray-600 dark:text-gray-500">Google</span>
+                        <span class="text-2xl md:text-4xl font-bold text-gray-600 dark:text-gray-500">Microsoft</span>
+                        <span class="text-2xl md:text-4xl font-bold text-gray-600 dark:text-gray-500">Spotify</span>
+                        <span class="text-2xl md:text-4xl font-bold text-gray-600 dark:text-gray-500">Netflix</span>
+                        <span class="text-2xl md:text-4xl font-bold text-gray-600 dark:text-gray-500">Stripe</span>
+                        <span class="text-2xl md:text-4xl font-bold text-gray-600 dark:text-gray-500">Airbnb</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- THEME SWITCHER ---
+        const themeToggleBtns = document.querySelectorAll('#theme-toggle, #mobile-theme-toggle');
+        const themeMeta = document.getElementById('theme-color-meta');
+
+        const handleThemeToggle = () => {
+            document.documentElement.classList.toggle('dark');
+            let newTheme;
+            if (document.documentElement.classList.contains('dark')) {
+                localStorage.theme = 'dark';
+                newTheme = 'dark';
+            } else {
+                localStorage.theme = 'light';
+                newTheme = 'light';
+            }
+
+            // Update theme-color meta tag for the main page view
+            const bodyColor = newTheme === 'dark' ? '#111827' : '#f8f7f5';
+            if (themeMeta) themeMeta.setAttribute('content', bodyColor);
+            
+            if(window.gradientAnimation) {
+                 window.gradientAnimation.updateColors();
+            }
+        };
+
+        themeToggleBtns.forEach(btn => btn.addEventListener('click', handleThemeToggle));
+
+
+        // --- MOBILE MENU ---
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenuCloseButton = document.getElementById('mobile-menu-close-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuItems = mobileMenu.querySelectorAll('.mobile-menu-item');
+        const body = document.body;
+
+        const openMenu = () => {
+            mobileMenu.classList.remove('translate-x-full');
+            mobileMenu.classList.add('is-open');
+            body.style.overflow = 'hidden';
+            if (themeMeta) {
+                const menuColor = document.documentElement.classList.contains('dark') ? '#111827' : '#ffffff';
+                themeMeta.setAttribute('content', menuColor);
+            }
+            
+            menuItems.forEach((item, index) => {
+                item.style.transitionDelay = `${index * 50}ms`;
+            });
+        };
+
+        const closeMenu = () => {
+            mobileMenu.classList.add('translate-x-full');
+            mobileMenu.classList.remove('is-open');
+            body.style.overflow = '';
+            if (themeMeta) {
+                const bodyColor = document.documentElement.classList.contains('dark') ? '#111827' : '#f8f7f5';
+                themeMeta.setAttribute('content', bodyColor);
+            }
+            
+            menuItems.forEach((item) => {
+                item.style.transitionDelay = '0ms';
+            });
+        };
+
+        mobileMenuButton.addEventListener('click', openMenu);
+        mobileMenuCloseButton.addEventListener('click', closeMenu);
+
+        // --- MOBILE ACCORDION ---
+        const accordions = document.querySelectorAll('.mobile-accordion-toggle');
+        accordions.forEach(accordion => {
+            accordion.addEventListener('click', function() {
+                const content = this.nextElementSibling;
+                const arrow = this.querySelector('svg');
+                
+                if (content.style.maxHeight) {
+                    content.style.maxHeight = null;
+                    arrow.style.transform = 'rotate(0deg)';
+                } else {
+                    content.style.maxHeight = content.scrollHeight + "px";
+                    arrow.style.transform = 'rotate(180deg)';
+                } 
+            });
+        });
+
+        // --- NAVBAR SCROLL EFFECT ---
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            const scrollPosition = window.scrollY;
+            const maxBlur = 12; 
+            const scrollThreshold = 200;
+
+            if (scrollPosition > 10) {
+                navbar.classList.add('navbar-scrolled');
+                const blurValue = Math.min(maxBlur, (scrollPosition / scrollThreshold) * maxBlur);
+                navbar.style.backdropFilter = `blur(${blurValue.toFixed(2)}px)`;
+                navbar.style.webkitBackdropFilter = `blur(${blurValue.toFixed(2)}px)`;
+            } else {
+                navbar.classList.remove('navbar-scrolled');
+                navbar.style.backdropFilter = 'none';
+                navbar.style.webkitBackdropFilter = 'none';
+            }
+        });
+
+        // --- CANVAS GRADIENT ANIMATION ---
+        class GradientAnimation {
+            constructor() {
+                this.canvas = document.getElementById('gradient-canvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.circles = [];
+                this.init();
+                window.addEventListener('resize', this.resize.bind(this));
+            }
+
+            getColors() {
+                const computedStyle = getComputedStyle(document.documentElement);
+                return [
+                    computedStyle.getPropertyValue('--gradient-color-1').trim(),
+                    computedStyle.getPropertyValue('--gradient-color-2').trim(),
+                    computedStyle.getPropertyValue('--gradient-color-3').trim(),
+                    computedStyle.getPropertyValue('--gradient-color-4').trim()
+                ];
+            }
+
+            init() {
+                this.resize();
+                const colors = this.getColors();
+
+                for (let i = 0; i < 6; i++) {
+                    this.circles.push({
+                        x: Math.random() * this.canvas.width,
+                        y: Math.random() * this.canvas.height,
+                        r: Math.random() * 200 + 200,
+                        vx: (Math.random() - 0.5) * 0.5,
+                        vy: (Math.random() - 0.5) * 0.5,
+                        color: colors[i % colors.length]
+                    });
+                }
+                this.animate();
+            }
+
+            updateColors() {
+                const newColors = this.getColors();
+                this.circles.forEach((circle, i) => {
+                    circle.color = newColors[i % newColors.length];
+                });
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+            }
+
+            animate() {
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                this.circles.forEach(circle => {
+                    circle.x += circle.vx;
+                    circle.y += circle.vy;
+
+                    if (circle.x - circle.r < 0 || circle.x + circle.r > this.canvas.width) circle.vx *= -1;
+                    if (circle.y - circle.r < 0 || circle.y + circle.r > this.canvas.height) circle.vy *= -1;
+                    
+                    this.ctx.beginPath();
+                    const gradient = this.ctx.createRadialGradient(circle.x, circle.y, 0, circle.x, circle.y, circle.r);
+                    gradient.addColorStop(0, circle.color + '80');
+                    gradient.addColorStop(1, circle.color + '00');
+                    this.ctx.fillStyle = gradient;
+                    this.ctx.arc(circle.x, circle.y, circle.r, 0, Math.PI * 2);
+                    this.ctx.fill();
+                });
+                requestAnimationFrame(this.animate.bind(this));
+            }
+        }
+        
+        // --- INITIALIZE ON LOAD ---
+        document.addEventListener("DOMContentLoaded", () => {
+            window.gradientAnimation = new GradientAnimation();
+        });
+
+    </script>
+</body>
+</html>
+
